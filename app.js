@@ -52,6 +52,8 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)ret
 window.RitmoLocal={
 snapshot:()=>JSON.parse(JSON.stringify(data)),uid:()=>account,
 hasSaved:()=>{try{return localStorage.getItem(scopedKey())!==null}catch{return false}},
+legacyCount:()=>{try{return validate(JSON.parse(localStorage.getItem('ritmo21-v1'))).sessions.length}catch{return 0}},
+exportLegacy:()=>{try{let old=validate(JSON.parse(localStorage.getItem('ritmo21-v1')));download('ritmo21-respaldo-anterior.json',JSON.stringify(old,null,2),'application/json');notify('Respaldo anterior exportado')}catch{notify('No hay respaldo anterior válido en este navegador')}},
 isEditing:()=>!!(timer||formDraft),
 switchAccount:uid=>{if(uid===account)return;if(timer||formDraft){if(gps?.id!=null)navigator.geolocation.clearWatch(gps.id);clearInterval(tick);releaseWake();timer=null;gps=null;formDraft=null;notify('La sesión sin guardar se cerró al cambiar de cuenta.')}account=uid||null;data=load();network();go(tab==='settings'?'settings':'home')},
 replace:raw=>{if(timer||formDraft)throw Error('Finaliza o cancela la sesión antes de restaurar');let validated=validate(raw),previous=data;data=validated;let ok=save(false);if(!ok)data=previous;render();return ok},notify};
